@@ -36,7 +36,11 @@ export function createApp(issues, { staticDir } = {}) {
 
   api.post('/issues', validate, async (req, res) => {
     const now = new Date();
-    const issue = { ...req.issue, createdAt: now, updatedAt: now };
+    const actor = req.body.actor?.trim() || 'Unknown';
+    const issue = {
+      ...req.issue, createdAt: now, updatedAt: now,
+      history: [{ kind: 'created', at: now, actor, values: req.issue }],
+    };
     const { insertedId } = await issues.insertOne(issue);
     res.location('/api/issues/' + insertedId).status(201).json({ ...issue, _id: insertedId });
   });
@@ -48,9 +52,25 @@ export function createApp(issues, { staticDir } = {}) {
   });
 
   api.put('/issues/:id', validate, async (req, res) => {
+    const at = new Date();
+    const actor = req.body.actor?.trim() || 'Unknown';
+    const previous = Object.fromEntries(Object.keys(req.issue).map(field => [
+      field, { $ifNull: ['$' + field, ''] },
+    ]));
     const issue = await issues.findOneAndUpdate(
       { _id: req.issueId },
-      { $set: { ...req.issue, updatedAt: new Date() } },
+      [{ $set: {
+        ...Object.fromEntries(Object.entries(req.issue).map(([field, value]) => [field, { $literal: value }])),
+        updatedAt: at,
+        history: { $concatArrays: [
+          { $ifNull: ['$history', []] },
+          { $cond: [
+            { $ne: [previous, { $literal: req.issue }] },
+            [{ kind: 'updated', at, actor: { $literal: actor }, previous, values: { $literal: req.issue } }],
+            [],
+          ] },
+        ] },
+      } }],
       { returnDocument: 'after', projection: { seedKey: 0 } },
     );
     if (!issue) return missing(res);

@@ -24,5 +24,16 @@ export function validateIssue(input) {
     if (choices.includes(input[field])) value[field] = input[field];
     else errors[field] = 'Choose a valid ' + field + '.';
   }
+  const dueDate = input.dueDate ?? '';
+  const date = typeof dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dueDate)
+    ? new Date(dueDate + 'T00:00:00Z') : null;
+  if (value.status === 'Done' || dueDate === '' || (date && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === dueDate)) {
+    value.dueDate = value.status === 'Done' ? '' : dueDate;
+  } else {
+    errors.dueDate = 'Enter a valid due date.';
+  }
+  if (input.actor !== undefined && (typeof input.actor !== 'string' || input.actor.trim().length > 40)) {
+    errors.actor = 'Enter a name of at most 40 characters.';
+  }
   return { value, errors };
 }
