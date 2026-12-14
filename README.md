@@ -30,6 +30,8 @@ Patchboard is a small MERN issue tracker for teams that need one place to record
 | --- | --- | --- |
 | [Slide-out editor with due date and editor name](docs/editor.png) | [Editor attribution and an automatically cleared deadline](docs/history.png) | [Workflow and deadline labels on a phone](docs/mobile.png) |
 
+The full gallery includes frontend workflows, source code, configuration, and integration test results. [View the complete screenshot collection on Google Drive](https://drive.google.com/drive/folders/1uMtflPovra0idwtDm329dz2E7QSvjiNn?usp=sharing)
+
 ## Architecture
 
 React and Vite provide the interface. Node.js and Express expose a JSON API. The official MongoDB Node.js driver manages the database connection and persistence.
